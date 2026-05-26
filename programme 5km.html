@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme 5km — Sub 18:00</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #6b6b80;
+    --phase1: #3a7bd5;
+    --phase2: #e8931a;
+    --phase3: #e84242;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 60px 40px 50px;
+    overflow: hidden;
+    border-bottom: 1px solid #1e1e2e;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 120% at 60% -20%, rgba(232,255,71,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 90% 80%, rgba(255,107,53,0.06) 0%, transparent 50%);
+  }
+
+  .header-inner {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .big-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .big-title span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .header-meta {
+    flex: 1;
+    min-width: 200px;
+    padding-bottom: 8px;
+  }
+
+  .header-meta p {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-wrap {
+    background: #1e1e2e;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--phase1), var(--accent));
+    border-radius: 3px;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* STATS ROW */
+  .stats {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 40px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: var(--card);
+    border: 1px solid #2a2a38;
+    border-radius: 10px;
+    padding: 14px 22px;
+    flex: 1;
+    min-width: 140px;
+    text-align: center;
+  }
+
+  .stat-chip .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stat-chip .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  /* LEGEND */
+  .legend {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 30px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* PHASES */
+  .phases {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 60px;
+  }
+
+  .phase-block {
+    margin-bottom: 48px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .phase-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+
+  .phase-weeks {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    letter-spacing: 1px;
+  }
+
+  /* WEEKS GRID */
+  .weeks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  .week-card {
+    background: var(--card);
+    border: 1px solid #22222e;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .week-card:hover {
+    transform: translateY(-2px);
+    border-color: #3a3a50;
+  }
+
+  .week-card-header {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #22222e;
+  }
+
+  .week-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .week-vol {
+    font-size: 11px;
+    color: var(--muted);
+    background: #22222e;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .week-card-body {
+    padding: 14px 18px;
+  }
+
+  .session {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 7px 0;
+    border-bottom: 1px solid #1e1e2a;
+  }
+
+  .session:last-child { border-bottom: none; }
+
+  .session-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .session-content {}
+
+  .session-day {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .session-desc {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  .session-detail {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* REST WEEK */
+  .rest-badge {
+    display: inline-block;
+    background: rgba(232,255,71,0.07);
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid #1e1e2e;
+    padding: 30px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .tip {
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .tip strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* allures */
+  .paces-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 10px;
+  }
+
+  .paces-table th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #22222e;
+  }
+
+  .paces-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #1a1a24;
+  }
+
+  .paces-table tr:last-child td { border-bottom: none; }
+
+  .pace-chip {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    header, .stats, .legend, .phases, footer { padding-left: 20px; padding-right: 20px; }
+    .weeks-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="big-title">5 KM<span>Sub 18:00</span></div>
+    </div>
+    <div class="header-meta">
+      <p>Objectif</p>
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--muted);text-decoration:line-through">19'55</span>
+        <span style="font-size:22px;color:var(--muted)">→</span>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--accent)">17'59</span>
+      </div>
+      <p style="margin-top:10px">14 semaines · 4 séances/sem</p>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="pb"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat-chip"><div class="val">14</div><div class="lbl">Semaines</div></div>
+  <div class="stat-chip"><div class="val">56</div><div class="lbl">Séances</div></div>
+  <div class="stat-chip"><div class="val">−1'56</div><div class="lbl">Gain visé</div></div>
+  <div class="stat-chip"><div class="val">3:36</div><div class="lbl">Allure cible /km</div></div>
+  <div class="stat-chip"><div class="val">30→45</div><div class="lbl">km/sem</div></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#3a7bd5"></div>Footing récup</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22a87a"></div>Endurance fondamentale</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8931a"></div>Tempo / Seuil</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e84242"></div>Fractionné VMA</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div>Course longue</div>
+</div>
+
+<div class="phases" id="phases"></div>
+
+<footer>
+  <div class="section-label">Allures de référence</div>
+  <table class="paces-table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Allure /km</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Récupération</td><td><span class="pace-chip">6:00–6:30</span></td><td style="color:var(--muted)">Très facile, conversation possible</td></tr>
+      <tr><td>Endurance fondamentale</td><td><span class="pace-chip">5:10–5:30</span></td><td style="color:var(--muted)">Confortable, légèrement essoufflé</td></tr>
+      <tr><td>Tempo / Seuil</td><td><span class="pace-chip">4:00–4:15</span></td><td style="color:var(--muted)">Difficile mais tenable 20–40 min</td></tr>
+      <tr><td>Allure 5K cible</td><td><span class="pace-chip">3:35–3:40</span></td><td style="color:var(--muted)">Vive, objectif course</td></tr>
+      <tr><td>VMA (30–30 / 200m)</td><td><span class="pace-chip">3:10–3:20</span></td><td style="color:var(--muted)">Effort max court, récup égale</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-label" style="margin-top:30px">Conseils clés</div>
+  <div class="tips">
+    <div class="tip"><strong>Échauffement</strong>15 min de trot + gammes avant chaque séance de qualité.</div>
+    <div class="tip"><strong>Retour au calme</strong>10–15 min de trot facile + étirements après chaque séance intense.</div>
+    <div class="tip"><strong>Nutrition</strong>Hydratation constante. Glucides 2h avant les séances longues.</div>
+    <div class="tip"><strong>Sommeil</strong>8h minimum. C'est là que les adaptations se font.</div>
+    <div class="tip"><strong>Test 5K</strong>Semaine 7 et 14 : course test pour mesurer la progression.</div>
+    <div class="tip"><strong>Écouter son corps</strong>Si fatigue excessive, remplacer une séance intense par du footing.</div>
+  </div>
+</footer>
+
+<script>
+const COLORS = {
+  recup: '#3a7bd5',
+  ef: '#22a87a',
+  tempo: '#e8931a',
+  frac: '#e84242',
+  longue: '#9b59b6'
+};
+
+const plan = [
+  {
+    phase: 'Phase 1 — Fondations aérobies',
+    weeks: 'Semaines 1–4',
+    color: '#3a7bd5',
+    goal: 'Construire la base, habituer l\'organisme au volume',
+    data: [
+      {
+        num: 1, vol: '~30 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: 'Très facile ~6:15/km' },
+          { day: 'Mercredi', type: 'ef', desc: 'Endurance fondamentale 45 min', detail: '~5:20/km, conversation possible' },
+          { day: 'Vendredi', type: 'frac', desc: '8 × 200m rapides', detail: 'Rec 1:30 — allure ~3:15/km · Footing 20 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 55 min', detail: '~5:25/km, terrain plat' },
+        ]
+      },
+      {
+        num: 2, vol: '~32 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~6:10/km' },
+          { day: 'Mercredi', type: 'tempo', desc: 'Tempo 3 × 8 min', detail: 'Rec 3 min marche — ~4:10/km' },
+          { day: 'Vendredi', type: 'frac', desc: '10 × 200m', detail: 'Rec 1:30 — allure ~3:15/km · Footing 20 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 60 min', detail: '~5:25/km' },
+        ]
+      },
+      {
+        num: 3, vol: '~34 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 35 min', detail: '~6:10/km' },
+          { day: 'Mercredi', type: 'tempo', desc: 'Tempo 4 × 8 min', detail: 'Rec 2:30 — ~4:05/km' },
+          { day: 'Vendredi', type: 'frac', desc: '6 × 400m', detail: 'Rec 2 min — allure ~3:30/km · Footing 20 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 65 min', detail: '~5:20/km' },
+        ]
+      },
+      {
+        num: 4, vol: '~24 km', rest: true,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 25 min', detail: 'Très facile' },
+          { day: 'Mercredi', type: 'ef', desc: 'Endurance 40 min', detail: '~5:25/km' },
+          { day: 'Vendredi', type: 'frac', desc: '6 × 200m allure 5K cible', detail: 'Rec 2 min — ~3:35/km' },
+          { day: 'Dimanche', type: 'longue', desc: 'Sortie longue légère 45 min', detail: '~5:30/km' },
+        ]
+      },
+    ]
+  },
+  {
+    phase: 'Phase 2 — Développement seuil & VMA',
+    weeks: 'Semaines 5–10',
+    color: '#e8931a',
+    goal: 'Repousser le seuil lactique et augmenter la VMA',
+    data: [
+      {
+        num: 5, vol: '~35 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~6:00/km' },
+          { day: 'Mercredi', type: 'tempo', desc: 'Tempo continu 20 min', detail: '~4:05/km — effort soutenu mais maîtrisé' },
+          { day: 'Vendredi', type: 'frac', desc: '8 × 400m', detail: 'Rec 90 sec — ~3:25/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 70 min', detail: '~5:15/km' },
+        ]
+      },
+      {
+        num: 6, vol: '~37 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~6:00/km' },
+          { day: 'Mercredi', type: 'tempo', desc: '2 × 12 min tempo', detail: 'Rec 4 min — ~4:00/km' },
+          { day: 'Vendredi', type: 'frac', desc: '6 × 600m', detail: 'Rec 2 min — ~3:28/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 70 min', detail: '~5:15/km' },
+        ]
+      },
+      {
+        num: 7, vol: '~30 km', rest: true,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 25 min', detail: '~6:15/km' },
+          { day: 'Mercredi', type: 'ef', desc: 'Endurance fondamentale 35 min', detail: '~5:20/km' },
+          { day: 'Vendredi', type: 'recup', desc: 'Footing léger 20 min', detail: 'Préparation test' },
+          { day: 'Dimanche', type: 'frac', desc: '🏁 TEST 5 KM', detail: 'Mesurer sa progression — allure ~3:45–3:50/km visée' },
+        ]
+      },
+      {
+        num: 8, vol: '~38 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~6:00/km' },
+          { day: 'Mercredi', type: 'tempo', desc: '3 × 10 min tempo', detail: 'Rec 3 min — ~3:58/km' },
+          { day: 'Vendredi', type: 'frac', desc: '10 × 400m', detail: 'Rec 90 sec — ~3:22/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 75 min', detail: '~5:10/km' },
+        ]
+      },
+      {
+        num: 9, vol: '~40 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~5:55/km' },
+          { day: 'Mercredi', type: 'tempo', desc: 'Tempo 25 min continu', detail: '~3:58/km — concentration sur la régularité' },
+          { day: 'Vendredi', type: 'frac', desc: '5 × 1000m', detail: 'Rec 2:30 — ~3:40/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 75 min', detail: '~5:10/km' },
+        ]
+      },
+      {
+        num: 10, vol: '~28 km', rest: true,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 25 min', detail: 'Très facile' },
+          { day: 'Mercredi', type: 'ef', desc: 'Endurance 40 min', detail: '~5:20/km' },
+          { day: 'Vendredi', type: 'frac', desc: '5 × 300m allure cible', detail: 'Rec 2 min — ~3:35/km' },
+          { day: 'Dimanche', type: 'longue', desc: 'Sortie longue allégée 50 min', detail: '~5:25/km' },
+        ]
+      },
+    ]
+  },
+  {
+    phase: 'Phase 3 — Spécificité & Affûtage',
+    weeks: 'Semaines 11–14',
+    color: '#e84242',
+    goal: 'Travail à allure cible 5K, préserver la fraîcheur',
+    data: [
+      {
+        num: 11, vol: '~38 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~5:55/km' },
+          { day: 'Mercredi', type: 'tempo', desc: '4 × 6 min allure 5K cible', detail: 'Rec 3 min — ~3:36/km — sentir l\'allure cible' },
+          { day: 'Vendredi', type: 'frac', desc: '6 × 800m', detail: 'Rec 2:30 — ~3:30/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 70 min', detail: '~5:10/km, finish les 10 dernières min à ~4:20/km' },
+        ]
+      },
+      {
+        num: 12, vol: '~36 km', rest: false,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 30 min', detail: '~6:00/km' },
+          { day: 'Mercredi', type: 'tempo', desc: '3 × 8 min allure 5K cible', detail: 'Rec 3 min — ~3:35/km' },
+          { day: 'Vendredi', type: 'frac', desc: '3 × 1200m', detail: 'Rec 3 min — ~3:32/km · Footing 15 min' },
+          { day: 'Dimanche', type: 'longue', desc: 'Course longue 65 min', detail: '~5:15/km' },
+        ]
+      },
+      {
+        num: 13, vol: '~25 km', rest: true,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing récupération 25 min', detail: 'Très facile' },
+          { day: 'Mercredi', type: 'tempo', desc: '3 × 5 min allure cible', detail: 'Rec 3 min — ~3:35/km — jambes fraîches' },
+          { day: 'Vendredi', type: 'recup', desc: 'Footing 20 min + 4 accélérations', detail: 'Rester frais pour la course' },
+          { day: 'Dimanche', type: 'ef', desc: 'Footing 30 min détendu', detail: '~5:30/km — repos mental' },
+        ]
+      },
+      {
+        num: 14, vol: '~12 km', rest: true,
+        sessions: [
+          { day: 'Lundi', type: 'recup', desc: 'Footing 20 min très facile', detail: 'Garder les jambes actives' },
+          { day: 'Mercredi', type: 'frac', desc: '4 × 200m allure cible', detail: 'Rec 2 min — juste activer les jambes rapides' },
+          { day: 'Vendredi', type: 'recup', desc: 'Footing 15 min + 3 accélérations', detail: 'Très léger' },
+          { day: 'Dimanche', type: 'frac', desc: '🏁 COURSE 5 KM — OBJECTIF SUB 18:00', detail: 'Départ ~3:40/km, négatif split si possible' },
+        ]
+      },
+    ]
+  }
+];
+
+function render() {
+  const container = document.getElementById('phases');
+
+  plan.forEach(phase => {
+    const block = document.createElement('div');
+    block.className = 'phase-block';
+
+    block.innerHTML = `
+      <div class="phase-header">
+        <span class="phase-badge" style="background:${phase.color}22;color:${phase.color};border:1px solid ${phase.color}44">${phase.phase.split('—')[0].trim()}</span>
+        <span class="phase-title">${phase.phase.split('—')[1]?.trim() || ''}</span>
+        <span class="phase-weeks">${phase.weeks}</span>
+      </div>
+    `;
+
+    const grid = document.createElement('div');
+    grid.className = 'weeks-grid';
+
+    phase.data.forEach(week => {
+      const card = document.createElement('div');
+      card.className = 'week-card';
+      card.innerHTML = `
+        <div class="week-card-header">
+          <span class="week-num">Semaine ${week.num}</span>
+          <span class="week-vol">${week.vol}${week.rest ? ' · Semaine allégée' : ''}</span>
+        </div>
+        <div class="week-card-body">
+          ${week.sessions.map(s => `
+            <div class="session">
+              <div class="session-dot" style="background:${COLORS[s.type]}"></div>
+              <div class="session-content">
+                <div class="session-day">${s.day}</div>
+                <div class="session-desc">${s.desc}</div>
+                <div class="session-detail">${s.detail}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    block.appendChild(grid);
+    container.appendChild(block);
+  });
+}
+
+render();
+
+// Animate progress bar
+setTimeout(() => {
+  document.getElementById('pb').style.width = '100%';
+}, 300);
+</script>
+</body>
+</html>
